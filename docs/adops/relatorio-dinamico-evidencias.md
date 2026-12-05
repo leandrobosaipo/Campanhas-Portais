@@ -1,67 +1,52 @@
-# Relatório dinâmico de evidências
+# AdOps · Guia do relatório de evidências
 
-URL pública única: `https://sites.codigo5.com.br/reports/adops-evidencias/`.
+O [relatório de evidências](https://sites.codigo5.com.br/reports/adops-evidencias/) reúne as capturas por campanha, portal, posição e data. O acesso exige uma conta Google autorizada. Essa exigência vale também para os dados, as imagens, os PDFs e os arquivos ZIP.
 
-> **Regra canônica:** esta é a única página de acompanhamento operacional dinâmico. URLs com competência no slug, como `adops-evidencias-setembro-2026`, são snapshots/entregas mensais e não devem receber melhorias solicitadas para o relatório de acompanhamento.
+## Como consultar
 
-## Funcionamento
+1. Abra o endereço permanente e entre com a conta autorizada. Se o acesso for recusado, confira a conta selecionada e procure a pessoa responsável pelas permissões.
+2. Escolha o mês, o portal e o período. Busque a campanha pelo nome ou pelo número da PI, o Pedido de Inserção. O mês atual segue o horário de Cuiabá.
+3. Confira a vigência e a posição contratada. Abra a imagem do dia para comparar o anúncio, o domínio, a data e a hora. Use os detalhes para identificar a origem da evidência.
+4. Para baixar o pacote, selecione uma PI e um portal, confira as datas e escolha a exportação. Acompanhe a geração até o fim. Se a conexão cair, retome a consulta ao trabalho existente antes de pedir outro.
 
-- O HTML é uma casca pequena; campanhas e evidências vêm da API AdOps.
-- O mês corrente de `America/Cuiaba` abre automaticamente.
-- Meses antigos usam a mesma página pelo seletor ou por `?mes=AAAA-MM`.
-- Busca e filtros consultam `GET /api/reports/evidences/monthly`.
-- A paginação é por campanha; uma campanha não pode ser dividida entre páginas.
-- A listagem só aparece depois de carregar todas as páginas. O limite total da consulta é 45 segundos; se excedido, nenhum resultado parcial é apresentado e o botão `Atualizar` permite tentar novamente.
-- Miniaturas usam o endpoint de evidência com `preview=1`, disposição inline, ETag e cache público.
-- O download explícito de JPEG continua como anexo.
-- O ZIP da campanha continua no fluxo assíncrono `/api/pi-site-exports/jobs`.
-- O conteúdo mensal exige login Google OAuth pela API AdOps.
-- Usuários permitidos: `leandro@codigo5.com.br` e `marianacardozof@gmail.com`.
-- A sessão é um cookie HTTP-only assinado; nenhum token operacional fica no HTML ou no navegador.
+O horário de atualização indica quando os dados do relatório foram gerados. A hora de cada captura está nos detalhes da própria evidência. Um link compartilhado não concede permissão de leitura.
 
-## Leitura e auditoria
+### Recursos da interface
 
-- Relações de campanha, portal, cliente e agência são carregadas em lote.
-- Evidências da página são carregadas em uma consulta por conjunto de inserções.
-- A listagem não faz `HEAD` no storage para cada evidência.
-- A validação rigorosa continua na captura, auditoria explícita e exportação final.
-- Inserções arquivadas ou substituídas não entram no relatório.
-- Inserções lógicas equivalentes são consolidadas por PI, portal, posição e sobreposição do período; vence a publicada com mídia.
-- O modal permite enfileirar uma captura por data e acompanha o mesmo job pelo endpoint da inserção (`GET /api/insertions/:id/capture-proof/jobs/:jobId`). Jobs de captura não devem ser consultados em `/api/ops/jobs/:jobId/progress`, que pertence à fila operacional separada.
-- O modal mostra o progresso persistido do capturador, retoma o mesmo `jobId` após recarregar a aba e para o polling em `completed` ou `failed`. Um `404` imediatamente após o `POST` recebe até quatro consultas; depois disso a interface falha com orientação segura.
-- Erros públicos não incluem stack trace, caminho ou mensagem técnica. A interface exibe a orientação e o código `CAPTURE-XXXXXXXX` retornado em `support`; o diagnóstico completo permanece no job e nos logs internos.
-- A exclusão de evidência remove o registro ativo; a data volta a aparecer como pendente para o backfill noturno.
-- Às 23h, depois do lote diário e do relatório das 22h15, o scheduler procura retroativos faltantes da competência sem competir com a rotina das 18h.
+O cabeçalho apresenta o período, a atualização e os totais. Os filtros de publicação e evidências ajudam a separar o que está no ar do que ainda precisa de conferência. Abra os painéis de rotina, fontes e agenda para consultar o andamento. Na visualização de uma evidência, navegue entre datas e confira a imagem inteira, inclusive o rodapé. A barra de progresso deve informar a etapa por texto e indicar sucesso ou falha sem depender apenas da cor.
 
-## Interface preservada
+## Quando conferir
 
-- Cabeçalho com período, atualização, inserções, ativas, atenção, prints e números adicionais.
-- Modais de Rotina, Fontes e Agenda.
-- Logo e indicadores completos por portal.
-- Resumo, ZIP e inserções por campanha.
-- Mídia, estados, progresso, ações e trilha de evidências por inserção.
-- Modal de evidência com navegação por data, detalhes e ações.
-- A imagem fica alinhada ao topo e centralizada horizontalmente, preservando a proporção e o PNG completo. A referência histórica e o instante real da reconstrução ficam nos detalhes, fora da imagem; nenhum carimbo é acrescentado ao PNG.
-- Barra de geração acessível com `role=progressbar`, valor de 0 a 100 e texto da etapa; sucesso e falha não dependem apenas de cor.
-- Filtro móvel e controles com altura mínima de 44 px.
+Todos os horários seguem o fuso de Cuiabá. A aplicação mantém as regras e os registros. O n8n agenda as verificações e acompanha o resultado.
 
-## Publicação
+| Quando | O que acontece | Como interpretar |
+|---|---|---|
+| A cada cinco minutos | Verificação da planilha e do Drive | Confira a última leitura bem-sucedida de cada fonte. |
+| Às 08h | Revisão das pendências do dia anterior | Consulte a origem da falha antes de recuperar uma imagem. |
+| Das 18h às 21h30, a cada meia hora | Conferência das capturas do dia | O primeiro ciclo solicita o que falta. Se tudo estiver aprovado, os próximos podem terminar sem gerar arquivos. |
+| Às 22h15 | Atualização diária do relatório mensal | Compare o horário de geração, as datas e os arquivos. Aprovações também podem atualizar o relatório antes desse horário. |
+| Às 22h20 | Conferência de fechamento | Consulte o resultado da atualização e as pendências que permaneceram abertas. |
 
-```bash
-pnpm --dir scripts run report:evidences-dynamic
-mkdir -p relatorios/adops-evidencias
-cp docs/reports/adops-evidencias/index.html relatorios/adops-evidencias/index.html
-node scripts/src/publish-report-to-sites.mjs relatorios/adops-evidencias
-```
+### Se uma imagem não aparecer
 
-O publicador só aceita o slug canônico, prepara staging, troca o diretório atomicamente e preserva a versão anterior em `adops-evidencias.backup-<timestamp>`. Antes de encerrar, compara o HTML público com o artefato local (desconsiderando somente a âncora oculta inserida pelo Cloudflare).
+- **Antes das 18h ou com o lote em andamento**, aguarde a conclusão da rotina. O dia em curso ainda está na janela de captura.
+- **Se a auditoria já aprovou a imagem**, confira os filtros, o mês e o horário da última atualização. Uma diferença temporária pode ocorrer enquanto o relatório é gerado.
+- **Se a captura falhou**, confira a fonte, a peça, a posição e o recibo da tentativa. Verifique se há recuperação programada. Preserve os arquivos aprovados e evite solicitações simultâneas.
+- **Se houver erro de acesso**, entre novamente pelo endereço permanente. Não torne um arquivo público para contornar o login.
 
-Testar a URL pública no mês corrente e em agosto de 2026, no desktop e em 390 px.
+## Regras de decisão
 
-## Checkout protegido
+- Confira a PI original ou o e-mail de contratação, depois a planilha, o AdOps e o AdRotate. Em caso de divergência, registre o que precisa ser resolvido antes de alterar a campanha.
+- A peça é obrigatória. O link de destino é opcional. Sem endereço informado ou já cadastrado, o banner pode funcionar sem clique. Preserve um destino válido existente. Se o endereço informado for inválido ou houver destinos conflitantes, solicite correção ou escolha.
+- Em uma renovação confirmada, confira o anúncio existente, a mídia, a posição e a agenda antes de criar qualquer registro. Preserve o histórico da vigência anterior.
+- Consultar ou auditar o relatório não autoriza publicar campanhas, excluir dados ou enviar mensagens. Uma autorização específica só vale para a ação apresentada. Não repita envios de entrega incerta.
 
-Worktree: `/Users/leandrobosaipo/Projetos/AdOps-worktrees/codex-dynamic-report-production`.
+## Critérios de validação
 
-Branch: `codex/adops-dynamic-report-production-20260901`.
+**Captura diária.** Compare as inserções previstas para a data com as efetivamente auditadas. Verifique uma evidência válida por inserção e dia, a finalização do trabalho, o acesso autorizado ao arquivo e a correspondência com a imagem do relatório. Um disparo bem-sucedido do agendador, sozinho, não confirma a captura.
 
-Não copiar o checkout principal sobre este diretório nem executar limpeza destrutiva nele. Integrar por commit/merge depois da validação, preservando as alterações existentes no checkout principal.
+**Retroativos.** Preserve os originais. Confira candidatos isolados e promova apenas o arquivo aprovado. Registre a data representada, o instante real e a origem na auditoria técnica. Identifique a reconstrução na entrega conforme o [contrato de apresentação](../../ops/fastapi-docs/apresentacao-retroativos.md). Uma reconstrução, por si só, não comprova a exibição histórica. O aceite documental é uma decisão separada.
+
+**Exportação.** Use a exportação assíncrona oficial por PI e portal. Na variante web, confira uma imagem JPEG progressiva por página do PDF de prints, a folha de contato, a auditoria e as somas de integridade. Preserve os PNGs originais. A declaração final depende do encerramento da vigência e da conferência das evidências.
+
+**Privacidade.** Verifique o funcionamento com autorização e o bloqueio sem sessão, inclusive para links diretos. Mantenha cadastros, recibos individuais, credenciais e instruções internas de infraestrutura fora da documentação pública.
